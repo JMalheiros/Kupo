@@ -6,24 +6,6 @@ class ReviewServiceTest < ActiveSupport::TestCase
     @article = create(:article, :draft, title: "My Article", body: "This is a test artcle about Ruby on Rails.")
   end
 
-  should "return parsed content review suggestions" do
-    fake_response = {
-      "suggestions" => [
-        { "category" => "grammar", "original_text" => "artcle", "suggested_text" => "article", "explanation" => "Typo fix" }
-      ]
-    }.to_json
-
-    service = ReviewService.new(@user)
-    service.define_singleton_method(:call_llm) { |_prompt, _schema| fake_response }
-
-    result = service.content_review(@article)
-    assert_equal 1, result.length
-    assert_equal "grammar", result.first[:category]
-    assert_equal "artcle", result.first[:original_text]
-    assert_equal "article", result.first[:suggested_text]
-    assert_equal "Typo fix", result.first[:explanation]
-  end
-
   should "return parsed seo review suggestions" do
     fake_response = {
       "suggestions" => [
@@ -45,7 +27,7 @@ class ReviewServiceTest < ActiveSupport::TestCase
     service = ReviewService.new(@user)
     service.define_singleton_method(:call_llm) { |_prompt, _schema| "not valid json" }
 
-    result = service.content_review(@article)
+    result = service.seo_review(@article)
     assert_equal [], result
   end
 
@@ -55,7 +37,7 @@ class ReviewServiceTest < ActiveSupport::TestCase
     service = ReviewService.new(@user)
     service.define_singleton_method(:call_llm) { |_prompt, _schema| fake_response }
 
-    result = service.content_review(@article)
+    result = service.seo_review(@article)
     assert_equal [], result
   end
 end
