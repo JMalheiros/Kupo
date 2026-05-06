@@ -10,7 +10,7 @@ class TranslateArticleJobTest < ActiveSupport::TestCase
 
   should "create article translation and set status to completed" do
     fake_result = { "title" => "My Article", "body" => "Content in English." }
-    TranslationService.any_instance.stubs(:translate).returns(fake_result)
+    TranslationAgent.any_instance.stubs(:translate).returns(fake_result)
 
     assert_difference("ArticleTranslation.count", 1) do
       TranslateArticleJob.perform_now(@article, @user, "en")
@@ -26,7 +26,7 @@ class TranslateArticleJobTest < ActiveSupport::TestCase
     fake_result_en = { "title" => "My Article", "body" => "English content." }
     fake_result_pt = { "title" => "Meu Artigo", "body" => "Conteudo em portugues." }
 
-    TranslationService.any_instance.stubs(:translate).returns(fake_result_en).then.returns(fake_result_pt)
+    TranslationAgent.any_instance.stubs(:translate).returns(fake_result_en).then.returns(fake_result_pt)
 
     assert_difference("ArticleTranslation.count", 2) do
       TranslateArticleJob.perform_now(@article, @user, "en")
@@ -39,7 +39,7 @@ class TranslateArticleJobTest < ActiveSupport::TestCase
   should "overwrite existing translation on re-run for same language" do
     existing = create(:article_translation, :completed, article: @article, language: "en")
     fake_result = { "title" => "New Title", "body" => "New body." }
-    TranslationService.any_instance.stubs(:translate).returns(fake_result)
+    TranslationAgent.any_instance.stubs(:translate).returns(fake_result)
 
     assert_no_difference("ArticleTranslation.count") do
       TranslateArticleJob.perform_now(@article, @user, "en")
@@ -51,8 +51,8 @@ class TranslateArticleJobTest < ActiveSupport::TestCase
     assert_equal "New body.", existing.body
   end
 
-  should "set status to failed when service returns nil" do
-    TranslationService.any_instance.stubs(:translate).returns(nil)
+  should "set status to failed when agent returns nil" do
+    TranslationAgent.any_instance.stubs(:translate).returns(nil)
 
     TranslateArticleJob.perform_now(@article, @user, "en")
 
@@ -60,8 +60,8 @@ class TranslateArticleJobTest < ActiveSupport::TestCase
     assert_equal "failed", translation.status
   end
 
-  should "set status to failed when service raises" do
-    TranslationService.any_instance.stubs(:translate).raises(StandardError.new("API error"))
+  should "set status to failed when agent raises" do
+    TranslationAgent.any_instance.stubs(:translate).raises(StandardError.new("API error"))
 
     TranslateArticleJob.perform_now(@article, @user, "en")
 
