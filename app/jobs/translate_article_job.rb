@@ -7,7 +7,7 @@ class TranslateArticleJob < ApplicationJob
     translation = article.article_translations.find_or_initialize_by(language: language)
     translation.update!(status: "pending")
 
-    result = TranslationService.new(user).translate(article, language: language)
+    result = TranslationAgent.new(user).translate(article, language: language)
 
     if result.present?
       translation.update!(title: result["title"], body: result["body"], status: "completed")
