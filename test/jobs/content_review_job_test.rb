@@ -14,7 +14,7 @@ class ContentReviewJobTest < ActiveSupport::TestCase
       { category: "grammar", original_text: "bad text", suggested_text: "good text", explanation: "Fix" }
     ]
 
-    ReviewService.any_instance.stubs(:content_review).returns(fake_suggestions)
+    ContentReviewAgent.any_instance.stubs(:review).returns(fake_suggestions)
 
     ContentReviewJob.perform_now(@review, @user)
 
@@ -23,8 +23,8 @@ class ContentReviewJobTest < ActiveSupport::TestCase
     assert_equal 1, @review.review_suggestions.where(process: "content").count
   end
 
-  should "set status to failed when service raises" do
-    ReviewService.any_instance.stubs(:content_review).raises(StandardError.new("API error"))
+  should "set status to failed when agent raises" do
+    ContentReviewAgent.any_instance.stubs(:review).raises(StandardError.new("API error"))
 
     ContentReviewJob.perform_now(@review, @user)
 
