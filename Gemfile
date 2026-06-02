@@ -54,7 +54,7 @@ gem "tailwind_merge"
 
 # Markdown rendering with syntax highlighting
 gem "redcarpet", "~> 3.6"
-gem "rouge", "~> 4.5"
+gem "rouge", "~> 5.0"
 
 # LLM integration via Langchain
 gem "langchainrb"
